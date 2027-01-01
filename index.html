@@ -5,6 +5,11 @@
 <title>Ma muscu maison</title>
 <meta name="claude:search" content="Application de musculation à la maison, en français, pour un vrai débutant sans matériel. On choisit 10, 20 ou 30 minutes, puis on suit une séance guidée avec des personnages animés, un minuteur de repos et des niveaux qui montent doucement. Elle suit aussi les séances et les mensurations. Couleurs de gymnase : jaune parquet, bleu tapis, rouge. Aussi appelée carnet d'entraînement ou coach sportif.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Ma muscu">
+<meta name="theme-color" content="#f5bd4a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16140f);--ink:light-dark(#1c1a14,#f6f1e4);--soft:light-dark(#5e594b,#bdb5a0);--line:light-dark(#e2dccb,#3a3528);--field:light-dark(#f5bd4a,#d79c2c);--onfield:#1c1a14;--mat:#2353c4;--blue:light-dark(#2353c4,#8fb0ff);--red:#cf3420;--redtx:light-dark(#b92b19,#ff9482);--pale:light-dark(#fdf1d6,#26221a)}
@@ -81,6 +86,8 @@ ol,ul.dots{margin:0;padding-inline-start:22px}ol li,ul.dots li{margin-block:5px}
 .feel button{padding-inline:4px}.feel button[aria-pressed=true]{background:var(--mat);color:#fff}
 .stackb{display:grid;gap:10px}.stackb button{text-align:start}
 @media(prefers-reduced-motion:no-preference){button{transition:background-color .15s}}
+textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}input[type=file]{width:100%;font:inherit;font-size:16px;padding:10px 0}
+#dlg label{display:block;margin:14px 0}
 </style>
 </head>
 <body>
@@ -320,7 +327,7 @@ async function push(){
  catch(e){sync='err';setTimeout(push,30000)}
  busy=false;const el=$('#sync');if(el)el.textContent=syncText();
  if(redo){redo=false;push()}}
-const syncText=()=>sync==='ok'?'Ton suivi est enregistré sur ton compte Claude.':sync==='err'?'Enregistré sur cet appareil. Nouvel essai vers ton compte dans un instant.':'Enregistré sur cet appareil pour le moment.';
+const syncText=()=>sync==='ok'?'Ton suivi est enregistré sur ton compte Claude.':sync==='err'?'Enregistré sur cet appareil. Nouvel essai vers ton compte dans un instant.':window.claude?'Enregistré sur cet appareil pour le moment.':'Enregistré seulement sur cet appareil. Fais une sauvegarde une fois par mois.';
 async function connect(){
  try{if(!window.claude?.use)return;
   const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;
@@ -413,7 +420,7 @@ function vSuivi(){
  <section class="sec"><h2>Mesures, une fois par mois</h2><p class="soft">Sans mètre ruban : entoure avec une ficelle, puis mesure-la avec une règle. Remplis seulement ce que tu as.</p><form id="mf"><label>Bras (cm)<input id="arm" inputmode="decimal" autocomplete="off" value="${f('arm')}"></label><label>Taille (cm)<input id="waist" inputmode="decimal" autocomplete="off" value="${f('waist')}"></label><label>Poids (kg)<input id="kg" inputmode="decimal" autocomplete="off" value="${f('kg')}"></label><button>Enregistrer</button></form><p id="mmsg" role="status" class="small"></p>
  <ul class="rows">${M.map(m=>`<li><div class="row"><span><b>${nice(m.at)}</b><br>${[m.arm&&'bras '+fr(num(m.arm))+' cm',m.waist&&'taille '+fr(num(m.waist))+' cm',m.kg&&fr(num(m.kg))+' kg'].filter(Boolean).join(', ')}</span><button class="del" data-del="${esc(m.id)}">${delArm===m.id?'Confirmer ?':'Supprimer'}</button></div></li>`).join('')}</ul></section>
  ${S.length?`<section class="sec"><h2>Historique</h2><ul class="rows">${S.slice(-20).reverse().map(s=>`<li><div class="row"><span><b>${nice(s.at)}, séance ${s.kind==='B'?'B':'A'}</b><br><span class="soft small">${(s.items||[]).length} exercice${(s.items||[]).length>1?'s':''}, ${num(s.dur)} min${KNEE[s.knee]?'. Genou : '+KNEE[s.knee].toLowerCase():''}</span></span><button class="del" data-del="${esc(s.id)}">${delArm===s.id?'Confirmer ?':'Supprimer'}</button></div></li>`).join('')}</ul></section>`:''}
- <section class="sec"><button class="link" data-do="${ram()?'ramOff':'ramOn'}">${ram()?'Désactiver':'Activer'} le mode Ramadan</button><p class="soft small" id="sync">${syncText()}</p></section></div>`}
+ <section class="sec"><button class="link" data-do="${ram()?'ramOff':'ramOn'}">${ram()?'Désactiver':'Activer'} le mode Ramadan</button></section><section class="sec"><h2>Sauvegarde</h2><p class="soft">Garde une copie de tes séances et de tes mesures, ou remets-les sur un autre téléphone.</p><div class="two"><button data-do="bkOut">Sauvegarder</button><button data-do="bkIn">Restaurer</button></div><p class="soft small" id="sync">${syncText()}</p></section></div>`}
 const VIEW={jour:vJour,prog:vProg,suivi:vSuivi};
 function render(){
  $('#app').hidden=$('#nav').hidden=!!run;$('#run').hidden=!run;
@@ -471,6 +478,22 @@ setInterval(()=>{if(!run||!run.end)return;const s=left(),c=$('#clock');if(c)c.te
  if(s<=0){beep();if($('#dlg').open){run.end=Date.now();return}if(run.phase==='set')setDone();else advance()}},250);
 
 /* ---------- Actions ---------- */
+/* ---------- Sauvegarde : un simple texte, lisible par l'app sur Claude comme sur GitHub ---------- */
+const bkText=()=>JSON.stringify({app:'ma-muscu-maison',v:1,le:new Date().toISOString(),docs:Object.values(docs).filter(d=>['s','m','r'].includes(d.t))});
+function bkRead(txt){
+ const j=JSON.parse(txt);if(j?.app!=='ma-muscu-maison'||!Array.isArray(j.docs))throw 0;
+ const n=(v,a,b)=>typeof v==='number'&&v>=a&&v<=b,out={};
+ for(const d of j.docs){
+  if(d?.t==='s'&&n(d.at,1,Date.now()+864e5)&&Array.isArray(d.items)){
+   const items=d.items.filter(i=>EX[i?.ex]?.lv[i.l]&&n(i.n,1,999)).map(i=>({ex:i.ex,l:i.l,n:i.n,sets:n(i.sets,0,9)?i.sets:1,feel:['facile','bien','dur'].includes(i.feel)?i.feel:null}));
+   out['s-'+d.at]={t:'s',at:d.at,kind:d.kind==='B'?'B':'A',min:[10,20,30].includes(d.min)?d.min:10,items,knee:Object.hasOwn(KNEE,d.knee)?d.knee:'rien',dur:n(d.dur,0,600)?d.dur:0}}
+  else if(d?.t==='m'&&n(d.at,1,Date.now()+864e5)){const m={t:'m',at:d.at};for(const k of['arm','waist','kg'])if(n(d[k],1,300))m[k]=d[k];out['m-'+d.at]=m}
+  else if(d?.t==='r'){const r={t:'r',legs:n(d.legs,0,9e15)?d.legs:0,pause:d.pause?1:0,ram:d.ram?1:0};if(d.hide&&typeof d.hide==='object')r.hide=Object.fromEntries(Object.keys(d.hide).filter(e=>EX[e]&&d.hide[e]).map(e=>[e,1]));out.reglages=r}}
+ return out}
+function bkLoad(txt){
+ let o;try{o=bkRead(txt)}catch{$('#bkmsg').textContent='Ce n’est pas une sauvegarde de cette app. Rien n’a été changé.';return}
+ let c=0;for(const k in o)if(k==='reglages'?!docs.reglages:!docs[k]){docs[k]={...o[k],id:k};dirty[k]=1;if(k!=='reglages')c++}
+ keep();push();render();$('#bkmsg').textContent=c?c+' élément'+(c>1?'s':'')+' remis dans ton suivi.':'Tout était déjà dans ton suivi.'}
 const DO={
  start,next:()=>{sound();advance()},done:setDone,close:()=>$('#dlg').close(),
  hold(){sound();run.end=Date.now()+run.list[run.i].n*1000;go()},
@@ -491,6 +514,15 @@ const DO={
  strEnd(){run.end=0;run.phase='knee';go()},
  legsYes(){put('reglages',{...conf(),legs:Date.now(),pause:0});render()},
  ramOn(){put('reglages',{...conf(),ram:1});mins=10;render();scrollTo(0,0)},
+ bkOut(){sheet(`<div class="body"><h2>Sauvegarder mon suivi</h2><p>Enregistre ce fichier dans « Fichiers » ou envoie-le-toi. Il contient tes séances, tes mesures et tes réglages.</p><button class="go" data-do="bkFile">Enregistrer le fichier</button><button data-do="bkCopy">Copier le texte à la place</button><label>Texte de la sauvegarde<textarea id="bk" rows="4" readonly>${esc(bkText())}</textarea></label><p id="bkmsg" role="status"></p><button data-do="close">Fermer</button></div>`)},
+ async bkFile(){const name='ma-muscu-'+dkey()+'.json',f=new File([bkText()],name,{type:'application/json'}),m=s=>{const e=$('#bkmsg');if(e)e.textContent=s};
+  try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});m('Vérifie que le fichier est bien là où tu l’as envoyé.');return}}
+  catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);m('Regarde dans tes téléchargements. Si le fichier n’y est pas, copie le texte.')},
+ async bkCopy(){const t=$('#bk');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch{t.focus();t.select();try{ok=document.execCommand('copy')}catch{}}
+  $('#bkmsg').textContent=ok?'Copié. Colle-le dans une note.':'Copie bloquée : sélectionne le texte et copie-le à la main.'},
+ bkIn(){sheet(`<div class="body"><h2>Restaurer mon suivi</h2><p>Choisis ton fichier de sauvegarde, ou colle le texte. Ce qui est déjà dans l’app reste en place.</p><label>Fichier de sauvegarde<input type="file" id="bkf" accept=".json,application/json,text/plain"></label><label>Ou texte copié<textarea id="bk" rows="4"></textarea></label><button class="go" data-do="bkGo">Restaurer le texte collé</button><p id="bkmsg" role="status"></p><button data-do="close">Fermer</button></div>`)},
+ bkGo(){bkLoad($('#bk').value)},
  ramOff(){put('reglages',{...conf(),ram:0});render();scrollTo(0,0)},
  legsOff(){put('reglages',{...conf(),pause:1});render()},
  seeLegs(){tab='prog';render();$('#legs').scrollIntoView()}
@@ -515,12 +547,15 @@ document.addEventListener('submit',e=>{e.preventDefault();
  if(!Object.keys(v).length){$('#mmsg').textContent='Remplis au moins une case.';return}
  const at=Date.now();put('m-'+at,{t:'m',at,...v});
  form={};const y=scrollY;render();scrollTo(0,y);$('#mmsg').textContent='Mesure enregistrée.'});
+document.addEventListener('change',async e=>{if(e.target.id==='bkf'&&e.target.files[0])bkLoad(await e.target.files[0].text())});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(run)awake();else if(!document.activeElement?.matches?.('input'))render();push()}});
 
 function boot(d){
  if(d?.tab&&VIEW[d.tab])tab=d.tab;if(d?.mins)mins=d.mins;if(d?.form)form=d.form;
  const r=d?.run||jget(DK);if(r?.list?.every(i=>EX[i.ex]?.lv[i.l])&&Date.now()-r.t0<108e5&&r.phase!=='end')run=r;
- render();requestAnimationFrame(anim);connect()}
+ render();requestAnimationFrame(anim);connect();
+ /* hors de Claude : l'app marche sans connexion */
+ if(!window.claude&&location.protocol==='https:'){navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}}
 window.claude?.hot?.snapshot?.(()=>({tab,mins,form,run}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }

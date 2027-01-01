@@ -2,3 +2,6 @@
 !/.gitignore
 !/index.html
 !/README.md
+!/sw.js
+!/manifest.webmanifest
+!/icon-*.png

@@ -12,4 +12,6 @@ Application web de musculation à la maison, en français, pour débutant, sans 
 
 Tout tient dans un seul fichier : ouvre `index.html` dans un navigateur. Rien à installer.
 
-Hors de Claude, les séances sont enregistrées seulement dans le navigateur de l'appareil utilisé. Effacer les données du navigateur efface donc le suivi.
+Hors de Claude, les séances sont enregistrées seulement sur l’appareil utilisé. Dans « Progrès », le bouton « Sauvegarder » crée un fichier qui permet de tout remettre sur un autre téléphone.
+
+Servie par un site en https, l’app peut s’installer sur l’écran d’accueil et s’ouvrir sans connexion.
