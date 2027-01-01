@@ -10,8 +10,10 @@ Application web de musculation à la maison, en français, pour débutant, sans 
 
 ## Utilisation
 
-Tout tient dans un seul fichier : ouvre `index.html` dans un navigateur. Rien à installer.
+Ouvre l’app ici : https://youn923.github.io/ma-muscu-maison/
+
+Sur iPhone, dans Safari : Partager, puis « Sur l’écran d’accueil ».
 
 Hors de Claude, les séances sont enregistrées seulement sur l’appareil utilisé. Dans « Progrès », le bouton « Sauvegarder » crée un fichier qui permet de tout remettre sur un autre téléphone.
 
-Servie par un site en https, l’app peut s’installer sur l’écran d’accueil et s’ouvrir sans connexion.
+Après une première ouverture, l’app s’ouvre aussi sans connexion.
