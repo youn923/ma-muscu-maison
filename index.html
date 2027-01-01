@@ -514,7 +514,7 @@ const DO={
  strEnd(){run.end=0;run.phase='knee';go()},
  legsYes(){put('reglages',{...conf(),legs:Date.now(),pause:0});render()},
  ramOn(){put('reglages',{...conf(),ram:1});mins=10;render();scrollTo(0,0)},
- bkOut(){sheet(`<div class="body"><h2>Sauvegarder mon suivi</h2><p>Enregistre ce fichier dans « Fichiers » ou envoie-le-toi. Il contient tes séances, tes mesures et tes réglages.</p><button class="go" data-do="bkFile">Enregistrer le fichier</button><button data-do="bkCopy">Copier le texte à la place</button><label>Texte de la sauvegarde<textarea id="bk" rows="4" readonly>${esc(bkText())}</textarea></label><p id="bkmsg" role="status"></p><button data-do="close">Fermer</button></div>`)},
+ bkOut(){sheet(`<div class="body"><h2>Sauvegarder mon suivi</h2><p>${window.claude?"Copie ce texte et colle-le dans une note.":"Enregistre ce fichier dans « Fichiers » ou envoie-le-toi."} Tu y retrouves tes séances, tes mesures et tes réglages.</p>${window.claude?`<button class="go" data-do="bkCopy">Copier le texte</button>`:`<button class="go" data-do="bkFile">Enregistrer le fichier</button><button data-do="bkCopy">Copier le texte à la place</button>`}<label>Texte de la sauvegarde<textarea id="bk" rows="4" readonly>${esc(bkText())}</textarea></label><p id="bkmsg" role="status"></p><button data-do="close">Fermer</button></div>`)},
  async bkFile(){const name='ma-muscu-'+dkey()+'.json',f=new File([bkText()],name,{type:'application/json'}),m=s=>{const e=$('#bkmsg');if(e)e.textContent=s};
   try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});m('Vérifie que le fichier est bien là où tu l’as envoyé.');return}}
   catch(e){if(e.name==='AbortError')return}
